@@ -5,23 +5,25 @@
 <title>Patri Runner 3D</title>
 <style>
 body{margin:0;background:#111;display:flex;flex-direction:column;align-items:center;font-family:sans-serif;color:#fff}
-canvas{max-width:100vw;touch-action:none;border-radius:8px}
+canvas{width:100vw;max-width:430px;height:auto;display:block;touch-action:none}
 button{padding:12px 30px;font-size:19px;border:0;border-radius:12px;background:#ffcc00;font-weight:bold;margin:10px}
+p{margin:4px}
 </style>
 </head>
 <body>
 <canvas id="c" width="380" height="580"></canvas>
-<button onclick="start()">▶ KHEL SHURU KARO</button>
+<button id="btn" onclick="start()">▶ KHEL SHURU KARO</button>
 <p>Swipe / Arrow Keys: ⬅ ➡ patri, ⬆ chhalang, ⬇ jhuko</p>
 <script>
-const cv=document.getElementById('c'),g=cv.getContext('2d');
-let lane=1,px=190,py=0,vy=0,duck=0,obs=[],coins=[],score=0,speed=0.55,frame=0,police=170,timer=null;
+const cv=document.getElementById('c'),g=cv.getContext('2d'),btn=document.getElementById('btn');
+let lane=1,px=190,py=0,vy=0,duck=0,obs=[],coins=[],score=0,speed=0.55,frame=0,police=220,timer=null;
 let best=0; try{best=+localStorage.getItem('best')||0;}catch(e){}
 const laneX=[95,190,285];
 
 function start(){
  if(timer)clearInterval(timer);
- lane=1;px=190;py=0;vy=0;duck=0;obs=[];coins=[];score=0;speed=0.55;frame=0;police=170;
+ btn.style.display='none';
+ lane=1;px=190;py=0;vy=0;duck=0;obs=[];coins=[];score=0;speed=0.55;frame=0;police=220;
  timer=setInterval(loop,16);
 }
 function move(d){lane=Math.max(0,Math.min(2,lane+d));}
@@ -60,7 +62,51 @@ function rr(x,y,w,h,r){
  g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
 }
 
-// character PEECHE se nazar ata hai
+// asal jaisi imaratein
+function drawBuildings(){
+ const cols=[['#d7ccc8','#a1887f'],['#ffe0b2','#ffb74d'],['#cfd8dc','#90a4ae'],
+             ['#f8bbd0','#f06292'],['#dcedc8','#9ccc65'],['#bbdefb','#64b5f6'],['#efebe9','#bcaaa4']];
+ const shops=['CHAI','HOTEL','MOBILE','KIRYANA','DAWAI','HOTEL','BAKERY'];
+ for(let i=0;i<7;i++){
+   let h=70+((i*43)%75),bx=i*56-6,bw=52,by=192-h;
+   let gr=g.createLinearGradient(bx,0,bx+bw,0);
+   gr.addColorStop(0,cols[i][1]);gr.addColorStop(0.35,cols[i][0]);gr.addColorStop(1,cols[i][1]);
+   g.fillStyle=gr;g.fillRect(bx,by,bw,h);
+   // side wali deewar (gehra rang)
+   g.fillStyle='rgba(0,0,0,0.22)';g.fillRect(bx+bw-9,by,9,h);
+   // chhat aur paani ki tanki
+   g.fillStyle='#6d4c41';g.fillRect(bx-2,by-6,bw+4,7);
+   if(i%2===0){g.fillStyle='#37474f';g.fillRect(bx+16,by-17,17,11);
+     g.fillStyle='#263238';g.fillRect(bx+14,by-19,21,4);}
+   // khirkiyan frame ke sath
+   for(let wy=by+10;wy<192-30;wy+=19)for(let wx=bx+6;wx<bx+bw-16;wx+=17){
+     g.fillStyle='#eceff1';g.fillRect(wx-1,wy-1,12,14);
+     let lit=((wx*3+wy*7)%5===0);
+     let wg=g.createLinearGradient(wx,wy,wx+10,wy+12);
+     if(lit){wg.addColorStop(0,'#fff9c4');wg.addColorStop(1,'#ffb300');}
+     else{wg.addColorStop(0,'#90caf9');wg.addColorStop(0.5,'#455a64');wg.addColorStop(1,'#263238');}
+     g.fillStyle=wg;g.fillRect(wx,wy,10,12);
+     g.strokeStyle='rgba(255,255,255,0.7)';g.lineWidth=1;
+     g.beginPath();g.moveTo(wx+5,wy);g.lineTo(wx+5,wy+12);g.stroke();
+     if((wx+wy)%3===0){g.fillStyle='#78909c';g.fillRect(wx-2,wy+13,14,3);} // balkani
+   }
+   // neeche dukaan ka board
+   g.fillStyle=['#c62828','#1565c0','#2e7d32','#ef6c00','#6a1b9a','#00838f','#ad1457'][i];
+   g.fillRect(bx+2,192-24,bw-4,13);
+   g.fillStyle='#fff';g.font='bold 8px sans-serif';
+   g.fillText(shops[i],bx+7,192-14);
+   g.fillStyle='rgba(0,0,0,0.35)';g.fillRect(bx+4,192-10,bw-8,10);
+ }
+ // darakht
+ [18,120,255,362].forEach(function(x){
+   g.fillStyle='#5d4037';g.fillRect(x-3,168,6,24);
+   g.fillStyle='#2e7d32';g.beginPath();g.arc(x,158,17,0,7);g.fill();
+   g.fillStyle='#43a047';g.beginPath();g.arc(x-10,166,12,0,7);g.fill();
+   g.beginPath();g.arc(x+10,166,12,0,7);g.fill();
+   g.fillStyle='#66bb6a';g.beginPath();g.arc(x-4,150,10,0,7);g.fill();
+ });
+}
+
 function drawPerson(x,y,s,o){
  let r=Math.sin(frame*0.32)*15*s, bob=Math.abs(Math.cos(frame*0.32))*4*s;
  y-=bob; g.lineCap='round';
@@ -191,13 +237,7 @@ function loop(){
  [[60,40],[210,28],[300,80]].forEach(function(c){
    g.beginPath();g.ellipse(c[0],c[1],34,13,0,0,7);g.fill();
    g.beginPath();g.ellipse(c[0]+22,c[1]+4,26,11,0,0,7);g.fill();});
- for(let i=0;i<7;i++){
-   let h=55+((i*37)%70),bx=i*56-5;
-   g.fillStyle='#90a4ae';g.fillRect(bx,190-h,48,h);
-   for(let wy=198-h;wy<180;wy+=16)for(let wx=bx+6;wx<bx+38;wx+=14){
-     g.fillStyle=((wx*7+wy)%4===0)?'#fff9c4':'#37474f';
-     g.fillRect(wx,wy,8,10);}
- }
+ drawBuildings();
 
  let gd=g.createLinearGradient(0,190,0,580);
  gd.addColorStop(0,'#8d6e63');gd.addColorStop(1,'#4e342e');
@@ -256,7 +296,12 @@ function loop(){
  py+=vy;if(py<0)vy+=1.0;else{py=0;vy=0;}
  if(duck>0)duck--;
  shadow(px,548,30);
- if(police>0)drawPerson(px-54,570,1.18,cop);
+ if(police>0){
+   let t=1-police/220;              // 0 shuru, 1 gayab
+   g.save();g.globalAlpha=1-t*t;
+   drawPerson(px-82-t*45,592+t*55,1.32,cop);  // peeche, side pe, bara
+   g.restore();
+ }
  g.save();g.translate(px,548+py);if(duck>0)g.scale(1,0.62);g.translate(-px,-548);
  drawPerson(px,548,1,boy);g.restore();
 
@@ -267,11 +312,13 @@ function loop(){
  if(dead){
    clearInterval(timer);timer=null;
    if(score>best){best=score;try{localStorage.setItem('best',best);}catch(e){}}
-   drawPerson(px-48,570,1.22,cop);
+   drawPerson(px-70,592,1.32,cop);
    g.fillStyle='rgba(0,0,0,0.68)';g.fillRect(0,0,380,580);
    g.fillStyle='#fff';g.font='bold 38px sans-serif';g.fillText('PAKRE GAYE! 👮',38,255);
    g.font='24px sans-serif';g.fillText('Score: '+score,135,305);
    g.fillStyle='#ffcc00';g.fillText('🏆 Best: '+best,135,342);
+   btn.textContent='▶ DOBARA KHELO';
+   btn.style.display='block';
  }
  }catch(e){}
 }
