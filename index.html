@@ -2,109 +2,17 @@
 <html>
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Patri Runner</title>
+<title>Patri Runner 3D</title>
 <style>
-body{margin:0;background:#222;display:flex;flex-direction:column;align-items:center;font-family:sans-serif;color:#fff}
-canvas{background:linear-gradient(#87ceeb,#e8f6ff);touch-action:none;max-width:100vw}
-button{padding:10px 25px;font-size:18px;border:0;border-radius:10px;background:#ffcc00;margin:10px}
+body{margin:0;background:#111;display:flex;flex-direction:column;align-items:center;font-family:sans-serif;color:#fff}
+canvas{max-width:100vw;touch-action:none;border-radius:8px}
+button{padding:12px 30px;font-size:19px;border:0;border-radius:12px;background:#ffcc00;font-weight:bold;margin:10px}
 </style>
 </head>
 <body>
-<h3>🏃 Patri Runner</h3>
-<canvas id="c" width="360" height="560"></canvas>
-<button onclick="start()">▶ Start / Dobara</button>
-<p>Swipe ya Arrow Keys: ⬅ ➡ patri badlo, ⬆ chhalang, ⬇ jhuko</p>
-
+<canvas id="c" width="380" height="580"></canvas>
+<button onclick="start()">▶ KHEL SHURU KARO</button>
+<p>Swipe / Arrow Keys: ⬅ ➡ patri, ⬆ chhalang, ⬇ jhuko</p>
 <script>
-const cv=document.getElementById('c'),x=cv.getContext('2d');
-let lane=1,py=0,vy=0,duck=0,obs=[],coins=[],score=0,speed=5,run=false,frame=0;
-const lanes=[70,180,290];
-
-function start(){lane=1;py=0;vy=0;obs=[];coins=[];score=0;speed=5;run=true;frame=0;loop();}
-function move(d){lane=Math.max(0,Math.min(2,lane+d));}
-function jump(){if(py===0)vy=-15;}
-function doDuck(){duck=25;}
-
-document.addEventListener('keydown',e=>{
- if(e.key=='ArrowLeft')move(-1);
- if(e.key=='ArrowRight')move(1);
- if(e.key=='ArrowUp')jump();
- if(e.key=='ArrowDown')doDuck();
-});
-let tx=0,ty=0;
-cv.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY;});
-cv.addEventListener('touchend',e=>{
- let dx=e.changedTouches[0].clientX-tx, dy=e.changedTouches[0].clientY-ty;
- if(Math.abs(dx)>Math.abs(dy)) move(dx>0?1:-1);
- else if(dy<0) jump(); else doDuck();
-});
-
-function loop(){
- if(!run)return;
- frame++; score++; speed=5+score/900;
- x.clearRect(0,0,360,560);
-
- // patriyan
- x.fillStyle='#8b8b8b'; x.fillRect(0,0,360,560);
- lanes.forEach(l=>{
-   x.fillStyle='#555'; x.fillRect(l-32,0,64,560);
-   x.fillStyle='#fff';
-   for(let y=(frame*speed)%50-50;y<560;y+=50) x.fillRect(l-3,y,6,28);
- });
-
- // nayi rukawat / sikka
- if(frame%75===0){
-   let l=Math.floor(Math.random()*3);
-   obs.push({l:l,y:-70,t:Math.random()<0.5?'train':'barrier'});
- }
- if(frame%45===0) coins.push({l:Math.floor(Math.random()*3),y:-30});
-
- // sikkay
- coins=coins.filter(cn=>{
-   cn.y+=speed;
-   x.fillStyle='gold'; x.beginPath(); x.arc(lanes[cn.l],cn.y,13,0,7); x.fill();
-   x.fillStyle='#b8860b'; x.font='bold 14px sans-serif'; x.fillText('$',lanes[cn.l]-4,cn.y+5);
-   if(cn.l===lane && Math.abs(cn.y-470)<35){score+=50;return false;}
-   return cn.y<600;
- });
-
- // rukawatein
- let dead=false;
- obs=obs.filter(o=>{
-   o.y+=speed;
-   if(o.t==='train'){
-     x.fillStyle='#d32f2f'; x.fillRect(lanes[o.l]-30,o.y,60,110);
-     x.fillStyle='#fff'; x.fillRect(lanes[o.l]-20,o.y+15,40,30);
-     x.font='24px sans-serif'; x.fillText('🚆',lanes[o.l]-14,o.y+85);
-     if(o.l===lane && o.y+110>445 && o.y<505) dead=true;
-   }else{
-     x.fillStyle='#ff9800'; x.fillRect(lanes[o.l]-30,o.y,60,22);
-     x.fillStyle='#000'; x.font='bold 12px sans-serif'; x.fillText('⚠ ⚠ ⚠',lanes[o.l]-24,o.y+16);
-     if(o.l===lane && Math.abs(o.y-465)<28 && py>-45) dead=true;
-   }
-   return o.y<650;
- });
-
- // khilari
- py+=vy; if(py<0)vy+=0.9; else{py=0;vy=0;}
- if(duck>0)duck--;
- x.font=(duck>0?'34px':'48px')+' sans-serif';
- x.fillText('🏃',lanes[lane]-24,485+py+(duck>0?14:0));
-
- x.fillStyle='#000'; x.font='bold 20px sans-serif';
- x.fillText('Score: '+score,12,28);
-
- if(dead){
-   run=false;
-   x.fillStyle='rgba(0,0,0,0.65)'; x.fillRect(0,0,360,560);
-   x.fillStyle='#fff'; x.font='bold 34px sans-serif'; x.fillText('GAME OVER',65,260);
-   x.font='22px sans-serif'; x.fillText('Score: '+score,130,305);
-   return;
- }
- requestAnimationFrame(loop);
-}
-x.font='20px sans-serif'; x.fillStyle='#000';
-x.fillText('Start dabao aur bhago!',80,280);
-</script>
-</body>
-</html>
+const cv=document.getElementById('c'),g=cv.getContext('2d');
+let lane=1,px=190,py=0,vy=0,duck=0,obs=[],coins=[],score=0,speed=1
